@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
+import { signOut } from 'firebase/auth'
 import { get, ref, serverTimestamp, set } from 'firebase/database'
 import { auth, db } from '../firebase'
-import compressImage from '../src/lib/compressImage'
+import { compressImage } from '../lib/compressImage'
 
 const NAME_MAX = 30
 
 // Only rendered inside <AuthGate>, so currentUser is always set.
 const ProfileEditor = () => {
-  const { uid, displayName: googleName } = auth.currentUser
+  const { uid, email, displayName: googleName } = auth.currentUser
 
   const [displayName, setDisplayName] = useState('')
   const [avatar, setAvatar] = useState('')
@@ -77,61 +78,82 @@ const ProfileEditor = () => {
     }
   }
 
-  if (status === 'loading') return <p className="text-muted">Loading profile…</p>
+  const initial = (displayName.trim() || email || '?').charAt(0).toUpperCase()
 
   return (
-    <form className="stack" onSubmit={handleSubmit}>
-      <div className="row">
-        <img
-          className="avatar"
-          style={{ width: '5rem', height: '5rem' }}
-          src={avatar || undefined}
-          alt={avatar ? 'Your avatar' : ''}
-        />
-        <div className="stack">
-          <label htmlFor="avatar-file" className="text-muted">
-            Photo
-          </label>
-          <input id="avatar-file" type="file" accept="image/*" onChange={handleFile} />
-          {avatar && (
-            <button className="btn btn-secondary" type="button" onClick={() => setAvatar('')}>
-              Remove photo
-            </button>
+    <section className="panel stack profile" aria-labelledby="profile-title">
+      <h2 id="profile-title" className="sr-only">
+        Your profile
+      </h2>
+
+      {status === 'loading' ? (
+        <p className="text-muted">Loading profile…</p>
+      ) : (
+        <form className="stack" onSubmit={handleSubmit}>
+          {avatar ? (
+            <img className="profile-avatar" src={avatar} alt="Your avatar" />
+          ) : (
+            <div className="profile-avatar profile-avatar--empty" aria-hidden="true">
+              {initial}
+            </div>
           )}
-        </div>
-      </div>
 
-      <div className="field">
-        <label htmlFor="display-name">Display name</label>
-        <input
-          id="display-name"
-          className="input"
-          type="text"
-          maxLength={NAME_MAX}
-          value={displayName}
-          onChange={(e) => {
-            setDisplayName(e.target.value)
-            setStatus('idle')
-          }}
-          required
-        />
-      </div>
+          <div>
+            <p className="profile-name">{displayName.trim() || 'Add your name'}</p>
+            <p className="text-muted profile-email">{email}</p>
+          </div>
 
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
+          <div className="profile-actions">
+            <label className="btn btn-secondary file-pick">
+              {avatar ? 'Change photo' : 'Add photo'}
+              <input type="file" accept="image/*" onChange={handleFile} />
+            </label>
+            {avatar && (
+              <button className="btn btn-secondary" type="button" onClick={() => setAvatar('')}>
+                Remove
+              </button>
+            )}
+          </div>
+
+          <hr className="divider" />
+
+          <div className="field">
+            <label htmlFor="display-name">Display name</label>
+            <input
+              id="display-name"
+              className="input"
+              type="text"
+              maxLength={NAME_MAX}
+              value={displayName}
+              onChange={(e) => {
+                setDisplayName(e.target.value)
+                setStatus('idle')
+              }}
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          )}
+          {status === 'saved' && (
+            <p className="success-text" role="status">
+              Saved.
+            </p>
+          )}
+
+          <button className="btn" type="submit" disabled={status === 'saving'}>
+            {status === 'saving' ? 'Saving…' : 'Save profile'}
+          </button>
+        </form>
       )}
-      {status === 'saved' && (
-        <p className="success-text" role="status">
-          Saved.
-        </p>
-      )}
 
-      <button className="btn" type="submit" disabled={status === 'saving'}>
-        {status === 'saving' ? 'Saving…' : 'Save profile'}
+      <button className="btn btn-secondary" type="button" onClick={() => signOut(auth)}>
+        Sign out
       </button>
-    </form>
+    </section>
   )
 }
 
