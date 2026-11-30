@@ -494,3 +494,171 @@ textarea.input {
   line-height: 1;
   cursor: pointer;
 }
+/* ========== Redesigned layout ========== */
+
+/* Shell wraps everything after auth */
+.home-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Top bar: minimal, just brand + profile toggle */
+.topbar {
+  width: 100%;
+  max-width: 42rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.topbar-brand {
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.profile-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.profile-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.profile-toggle-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Profile drawer: slides in below topbar, above form */
+.profile-drawer {
+  width: 100%;
+  max-width: 42rem;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.profile-drawer .panel {
+  /* override default centered profile panel to be more compact here */
+  text-align: left;
+}
+
+.profile-drawer .profile {
+  text-align: left;
+}
+
+.profile-drawer .profile-actions {
+  justify-content: flex-start;
+}
+
+.profile-drawer .profile-avatar {
+  margin-inline: 0;
+}
+
+/* Form stage: centered, single column, calm */
+.form-stage {
+  width: 100%;
+  max-width: 42rem;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  flex: 1;
+}
+
+/* Form card: clean, no sidebar competition */
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.form-header h1 {
+  font-size: var(--step-2);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.form-header .form-sub {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Primary textarea: more breathing room, slightly prominent */
+.textarea-primary {
+  min-height: 10rem;
+  resize: vertical;
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+/* Field labels */
+.field-label {
+  display: block;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+/* Progressive disclosure toggle */
+.extras-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 100ms ease;
+}
+
+.extras-toggle:hover {
+  color: var(--text);
+}
+
+/* Extras block: appears below toggle, mild separation */
+.extras-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+/* Send button: full-width, prominent */
+.btn-send {
+  width: 100%;
+  min-height: 2.75rem;
+  font-size: var(--step-0);
+}
+
+/* Remove old dashboard grid — replaced */
+/* (kept in place so existing .dashboard class doesn't break if referenced elsewhere) */
