@@ -1,35 +1,38 @@
 import { useState } from 'react'
-import { signInWithEmailAndPassword } from 'firebase/auth'
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { auth } from '../firebase'
 
-// Generic on purpose: never reveal whether an email has an account.
+const provider = new GoogleAuthProvider()
+provider.setCustomParameters({ prompt: 'select_account' })
+
+// Closing the popup is not an error worth showing.
+const SILENT_CODES = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request']
+
 const ERROR_MESSAGES = {
-  'auth/invalid-credential': 'Email or password is incorrect.',
-  'auth/invalid-email': 'Enter a valid email address.',
+  'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow popups and try again.',
   'auth/user-disabled': 'This account has been disabled.',
-  'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
   'auth/network-request-failed': 'No connection. Check your internet and try again.',
+  'auth/operation-not-allowed': 'Google sign-in is not enabled for this app yet.',
+  'auth/admin-restricted-operation': 'This account is not invited to this app.',
 }
 
 const SignIn = () => {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const handleGoogle = async () => {
     if (loading) return
 
     setError('')
     setLoading(true)
 
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password)
-      // On success, onAuthStateChanged in App swaps this screen out.
+      await signInWithPopup(auth, provider)
+      // On success, AuthGate swaps this screen out.
     } catch (err) {
-      setError(ERROR_MESSAGES[err.code] ?? 'Could not sign in. Try again.')
-      setPassword('')
+      if (!SILENT_CODES.includes(err.code)) {
+        setError(ERROR_MESSAGES[err.code] ?? 'Could not sign in. Try again.')
+      }
     } finally {
       setLoading(false)
     }
@@ -38,46 +41,17 @@ const SignIn = () => {
   return (
     <section className="panel stack" style={{ width: 'min(100%, 24rem)' }}>
       <h1>Sign in</h1>
+      <p className="text-muted">Use the Google account your invite was sent to.</p>
 
-      <form className="stack" onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            className="input"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={Boolean(error)}
-            required
-          />
-        </div>
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
 
-        <div className="field">
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            className="input"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={Boolean(error)}
-            required
-          />
-        </div>
-
-        {error && (
-          <p className="error-text" role="alert">
-            {error}
-          </p>
-        )}
-
-        <button className="btn" type="submit" disabled={loading || !email || !password}>
-          {loading ? 'Signing in…' : 'Sign in'}
-        </button>
-      </form>
+      <button className="btn" type="button" onClick={handleGoogle} disabled={loading}>
+        {loading ? 'Waiting for Google…' : 'Continue with Google'}
+      </button>
     </section>
   )
 }
