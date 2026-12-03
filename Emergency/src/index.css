@@ -503,6 +503,9 @@ textarea.input {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* break out of Layout's grid centering */
+  align-self: stretch;
+  justify-self: stretch;
 }
 
 /* Top bar: minimal, just brand + profile toggle */

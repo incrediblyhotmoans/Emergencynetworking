@@ -1,9 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ProblemForm from './ProblemForm'
 import ProfileEditor from './ProfileEditor'
 
 const Home = () => {
   const [profileOpen, setProfileOpen] = useState(false)
+
+  // Escape closes the profile view.
+  useEffect(() => {
+    if (!profileOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setProfileOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [profileOpen])
 
   return (
     <div className="home-shell">
@@ -23,15 +33,15 @@ const Home = () => {
         </button>
       </div>
 
-      {/* Profile drawer — slides in below topbar */}
+      {/* Profile view: shown alone while open (the form is hidden below) */}
       {profileOpen && (
-        <div id="profile-drawer" className="profile-drawer" role="region" aria-label="Your profile">
+        <div id="profile-drawer" className="profile-drawer">
           <ProfileEditor />
         </div>
       )}
 
-      {/* The only thing on screen: the form */}
-      <div className="form-stage">
+      {/* Hidden, not unmounted, while the profile is open so a half-written problem isn't lost */}
+      <div className="form-stage" hidden={profileOpen}>
         <ProblemForm />
       </div>
     </div>

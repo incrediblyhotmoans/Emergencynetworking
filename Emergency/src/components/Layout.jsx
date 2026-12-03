@@ -1,5 +1,13 @@
 const Layout = ({ children }) => (
-  <main className="container" style={{ padding: 0, maxWidth: '100%' }}>
+  <main
+    className="container"
+    style={{
+      minHeight: '100vh',
+      display: 'grid',
+      placeItems: 'center',
+      padding: 'var(--space-6) var(--space-4)',
+    }}
+  >
     {children}
   </main>
 )

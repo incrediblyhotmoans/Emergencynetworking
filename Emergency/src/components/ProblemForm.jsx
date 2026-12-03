@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { push, ref, remove, serverTimestamp, set } from 'firebase/database'
 import { auth, db } from '../firebase'
 import { compressPhoto } from '../lib/compressImage'
+import { notifyAlarm } from '../lib/notifyAlarm'
 
 const DESCRIPTION_MAX = 1000
 const LOCATION_MAX = 100
@@ -77,6 +78,13 @@ const ProblemForm = () => {
           throw err
         }
       }
+
+      notifyAlarm({
+        sender: auth.currentUser.displayName || 'A friend',
+        description: text,
+        location: place,
+        urgency,
+      })
 
       setDescription('')
       setLocation('')
